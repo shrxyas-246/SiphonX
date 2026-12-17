@@ -1,0 +1,44 @@
+flowchart TB
+    subgraph ONLINE["Online path: fast, user is waiting"]
+        UI["1. Frontend<br/>feed · search · player"]
+        API["2. Backend API<br/>FastAPI modular monolith"]
+        TRK["4. Interaction tracking<br/>watch · skip · like · save"]
+        REC["7. Recommendation serving<br/>candidates → rank → filter → feed"]
+    end
+
+    subgraph PIPE["Event and feature pipeline"]
+        BUS[["5. Event processing<br/>Kafka / Redpanda"]]
+        FEAT["6. Feature engineering<br/>online + batch features"]
+    end
+
+    subgraph OFFLINE["Offline path: background learning"]
+        ING["3. Content ingestion<br/>collect · clean · embed"]
+        TRAIN["8. ML training and evaluation"]
+        REG["9. Model management<br/>MLflow registry"]
+    end
+
+    subgraph STORE["Storage"]
+        PG[("PostgreSQL<br/>source of truth")]
+        RD[("Redis<br/>cache + online features")]
+        QD[("Qdrant<br/>content vectors")]
+    end
+
+    MON["10. Monitoring<br/>metrics · logs · dashboards"]
+
+    UI -->|"HTTP requests"| API
+    API -->|"feed request"| REC
+    API --> TRK
+    TRK -->|"save record"| PG
+    TRK -->|"publish event"| BUS
+    BUS --> FEAT
+    FEAT -->|"fresh features"| RD
+    FEAT -->|"historical features"| PG
+    ING -->|"content details"| PG
+    ING -->|"embeddings"| QD
+    REC -->|"read features"| RD
+    REC -->|"similar content"| QD
+    REC -->|"catalogue"| PG
+    PG -->|"training data"| TRAIN
+    TRAIN -->|"new model version"| REG
+    REG -->|"approved model only"| REC
+    MON -.->|"watches all parts"| API

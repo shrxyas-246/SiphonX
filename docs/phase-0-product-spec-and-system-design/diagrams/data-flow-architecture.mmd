@@ -1,0 +1,13 @@
+flowchart LR
+    API["Producer<br/>Backend API"] -->|"publish"| T1[["user_interactions"]]
+    API -->|"publish"| T2[["recommendation_impressions"]]
+    ING["Producer<br/>Content ingestion"] -->|"publish"| T3[["content_events"]]
+    TRN["Producer<br/>Training pipeline"] -->|"publish"| T4[["model_events"]]
+
+    T1 --> C1["Feature consumer<br/>updates user features"]
+    T1 --> C2["Analytics consumer<br/>counts views, skips, likes"]
+    T1 --> C3["Dataset consumer<br/>stores training examples"]
+    T2 --> C2
+    T2 --> C3
+    T3 --> C1
+    T4 --> C4["Serving<br/>loads the approved model"]

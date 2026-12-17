@@ -1,0 +1,10 @@
+flowchart TD
+    NEW["New interaction data"] --> TRAIN["Train challenger model"]
+    TRAIN --> LOG["Log settings + scores<br/>MLflow"]
+    LOG --> CMP{"Challenger vs champion<br/>Recall@K · NDCG@K<br/>coverage · diversity · speed"}
+    CMP -->|"passes all checks"| PROMOTE["Promote: challenger<br/>becomes champion"]
+    CMP -->|"fails"| KEEP["Keep champion<br/>archive challenger"]
+    PROMOTE --> SERVE["Serving loads<br/>new version"]
+    SERVE --> WATCH{"Problems in<br/>production?"}
+    WATCH -->|"yes"| ROLLBACK["Roll back to<br/>previous version"]
+    WATCH -->|"no"| OK["Keep serving"]

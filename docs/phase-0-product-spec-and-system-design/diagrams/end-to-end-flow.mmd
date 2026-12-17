@@ -1,0 +1,32 @@
+sequenceDiagram
+    autonumber
+    actor User
+    participant UI as Frontend
+    participant API as Backend API
+    participant RD as Redis
+    participant REC as Recommendation serving
+    participant PG as PostgreSQL
+    participant BUS as Event broker
+    participant FEAT as Feature consumer
+    participant ML as Training pipeline
+
+    User->>UI: Opens the app
+    UI->>API: GET /api/v1/recommendations
+    API->>API: Check who the user is
+    API->>RD: Get user features
+    RD-->>API: Features (defaults for a new user)
+    API->>REC: Build a feed for this user
+    REC->>REC: Candidates, rank, filter
+    REC-->>API: Ranked list of videos
+    API-->>UI: Feed (videos + scores)
+    UI-->>User: Shows the feed
+    User->>UI: Watches, likes or skips
+    UI->>API: POST /api/v1/interactions
+    API->>PG: Save the interaction
+    API->>BUS: Publish event
+    API-->>UI: Accepted
+    BUS->>FEAT: Deliver event
+    FEAT->>RD: Update user features
+    Note over PG,ML: Later, in the background
+    PG->>ML: Past interactions become training data
+    ML->>REC: Promote a better model (only if it passes checks)

@@ -1,0 +1,10 @@
+flowchart TD
+    A["Stream of new data and interactions"] --> B["Data Store"]
+    B --> C["Online Feature Computation"]
+    B --> D["Batch Feature Computation"]
+    D --> E["Feature Store"]
+    C --> F["Fresh online features"]
+    E --> G["Historical features"]
+    F --> H["Ranking Service"]
+    G --> H
+    H --> I["Re-ranked personalized feed"]

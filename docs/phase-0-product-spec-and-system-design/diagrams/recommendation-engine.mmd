@@ -1,0 +1,13 @@
+flowchart LR
+    subgraph CG["A. Candidate generation"]
+        S1["Content-based<br/>similar to what they liked"]
+        S2["Collaborative<br/>liked by similar users"]
+        S3["Popular / trending"]
+        S4["Semantic search<br/>Qdrant embeddings"]
+    end
+
+    REQ["Feed request<br/>user 101"] --> S1 & S2 & S3 & S4
+    S1 & S2 & S3 & S4 --> MERGE["Merge + remove duplicates<br/>a few hundred videos"]
+    MERGE --> RANK["B. Ranking<br/>score every video for this user"]
+    RANK --> FILT["C. Filtering<br/>drop watched, repeats, wrong level"]
+    FILT --> FEED["D. Feed generation<br/>top N videos + scores"]
