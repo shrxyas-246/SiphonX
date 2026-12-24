@@ -1,0 +1,125 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+
+/* ---------- Design tokens ---------- */
+:root,
+.dark-zone {
+  color-scheme: dark;
+  --bg: #090c18;
+  --panel: #10152a;
+  --raised: #1a2140;
+  --line: rgb(160 175 235 / 0.13);
+  --ink: #eef0fb;
+  --muted: #a3abc9;
+  --faint: #8089ab;
+  --violet: #6d4aff;
+  --violet-hi: #7f60ff;
+  --violet-ink: #b3a2ff;
+  --cyan: #3ddcf5;
+  --good: #35c46a;
+  --warn: #fbb315;
+  --bad: #ef6464;
+  --shade: 9 12 24;
+}
+:root.light {
+  color-scheme: light;
+  --bg: #f4f5fb;
+  --panel: #ffffff;
+  --raised: #e8eaf6;
+  --line: rgb(35 42 95 / 0.14);
+  --ink: #12152a;
+  --muted: #535b7c;
+  --faint: #68708f;
+  --violet: #5a35f0;
+  --violet-hi: #4a27da;
+  --violet-ink: #5230dd;
+  --cyan: #067f9c;
+  --good: #0f7a35;
+  --warn: #9a6400;
+  --bad: #c32f2f;
+  --shade: 244 245 251;
+}
+
+@theme inline {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-violet: var(--violet);
+  --color-violet-hi: var(--violet-hi);
+  --color-violet-ink: var(--violet-ink);
+  --color-cyan: var(--cyan);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+}
+
+@layer base {
+  * { border-color: var(--line); }
+  html, body, #root { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  h1, h2, h3 { text-wrap: balance; }
+  button, select, [role='menuitem'] { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+  ::selection { background: var(--violet); color: #fff; }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+/* Light around the player only makes sense on a dark page. */
+:root.light .ambient { display: none; }
+
+/* ---------- 3D pieces ---------- */
+
+/* A card that leans toward the pointer. useTilt() sets --rx, --ry, --mx and --my. */
+.tilt {
+  transform: perspective(900px) rotateX(calc(var(--rx, 0) * 1deg)) rotateY(calc(var(--ry, 0) * 1deg)) translateZ(calc(var(--on, 0) * 14px));
+  transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s;
+  will-change: transform;
+}
+.tilt[data-on='1'] { transition: transform 0.09s linear, box-shadow 0.3s; box-shadow: 0 26px 50px -18px rgb(0 0 0 / 0.65); }
+.lift { transform: translateZ(calc(var(--on, 0) * var(--z, 34px))); transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.sheen {
+  background: radial-gradient(420px circle at calc(var(--mx, 0.5) * 100%) calc(var(--my, 0.5) * 100%), rgb(255 255 255 / 0.2), transparent 55%);
+  opacity: var(--on, 0);
+  transition: opacity 0.3s;
+}
+
+/* A stack of covers that fans out. */
+.deck { perspective: 900px; }
+.deck > * { transition: transform 0.55s cubic-bezier(0.2, 0.85, 0.2, 1); }
+.deck > :nth-child(1) { transform: translate3d(14%, -9%, -70px) rotateY(-20deg); }
+.deck > :nth-child(2) { transform: translate3d(5%, -3%, -30px) rotateY(-20deg); }
+.deck > :nth-child(3) { transform: translate3d(-5%, 4%, 10px) rotateY(-20deg); }
+:is(button, a):is(:hover, :focus-visible, [aria-pressed='true']) .deck > :nth-child(1) { transform: translate3d(26%, -11%, -60px) rotateY(-28deg); }
+:is(button, a):is(:hover, :focus-visible, [aria-pressed='true']) .deck > :nth-child(2) { transform: translate3d(9%, -3%, -10px) rotateY(-28deg); }
+:is(button, a):is(:hover, :focus-visible, [aria-pressed='true']) .deck > :nth-child(3) { transform: translate3d(-10%, 5%, 40px) rotateY(-28deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+:root.calm .tilt { transform: none; }
+:root.calm .lift { transform: none; }
+
+/* ---------- Admin: flat, dense, no 3D ---------- */
+:root { --c1: #8168f2; --c2: #16a5ba; --c3: #d97b1f; --c4: #e0528c; }
+:root.light { --c1: #6a4ce2; --c2: #0a8ba3; --c3: #d9691a; --c4: #d43f80; }
+.recharts-surface:focus { outline: none; }
